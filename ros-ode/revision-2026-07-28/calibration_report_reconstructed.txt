@@ -1,0 +1,54 @@
+======================================================================
+CALIBRATION TO LUDKE 2017  (PONE-D-26-28903 revision)
+RECONSTRUCTED SCRIPT -- see provenance note in the file header
+======================================================================
+data (norm to 1h): [100.0, 120.8, 129.2, 150.0, 166.7]
+weights (SEM)    : [6.67, 8.33, 8.33, 10.0, 10.0]
+fitting window   : t = 1, 3, 6 h   (12, 24 h held out)
+
+PRE-calibration model: [100.0, 140.1, 144.0, 143.9, 143.7]
+  early(1-6h) RMSE=14.0% R2=-0.305  |  full(1-24h) RMSE=15.2% R2=0.569
+
+CALIBRATED ['k_cl', 'k_gsh'] = [0.0267, 3.0]   (base [0.02, 2.0])
+POST-calibration model: [100.0, 124.7, 125.7, 125.7, 125.6]
+  early(1-6h) RMSE=3.0% R2=0.941  |  full(1-24h) RMSE=21.5% R2=0.138
+  SSR(early)=0.38 on 3 pts, 2 params (df=1)
+  OUT-OF-WINDOW (12-24 h, not fitted, n=2): RMSE=33.8% MAE=32.7%
+  The early-window statistics are FIT statistics, not validation.
+
+[Structural identifiability check]
+  A parameter is counted as identifiable only if adding it to the fit
+  reduces SSR by more than 0.01 -- a threshold ~380x above the residual
+  optimiser noise on this near-flat surface and ~380x below the dSSR =
+  3.84 interval criterion. Machine-epsilon comparisons are meaningless
+  here: the surface is flat enough that re-optimisation jitter alone
+  moves SSR by ~6e-5.
+  adding k_ros: SSR=0.38427 (vs 0.38433); reduction=5.94e-05; fitted k_ros=0.339 -> no meaningful SSR reduction => not identifiable from normalized H2O2
+  adding k_in: SSR=0.38427 (vs 0.38433); reduction=5.52e-05; fitted k_in=0.343 -> no meaningful SSR reduction => not identifiable from normalized H2O2
+  Mechanism: k_ros and k_in only rescale H2O2 magnitude, which cancels
+  under the t = 1 h normalisation, so they cannot be recovered from
+  this output regardless of data quality.
+
+[Practical identifiability: profile likelihood, 95% CI at dSSR=3.84]
+  k_cl: MLE=0.0267  95% CI [0.0217, 0.0300]  [at parameter bound]
+  k_gsh: MLE=3.0000  95% CI [1.3333, 3.0000]  [at parameter bound]
+
+[Downstream impact on published headline numbers]
+  quantity                       base   calibrated
+  peak H2O2 (nM)                 6.87         3.43
+  cycle-6 D (AU)                39.13        19.15
+  cycle-6 sulf %                32.66        32.48
+  cycle-6 dex %                 60.58        55.10
+  cycle-6 combo %               73.81        73.33
+
+[Verification against the retained July 2026 outputs]
+  k_cl             got     0.0267   published     0.0267   OK
+  k_gsh            got     3.0000   published     3.0000   OK
+  SSR(early)       got     0.3843   published     0.3800   OK
+  early R2         got     0.9409   published     0.9410   OK
+  early RMSE %     got     2.9827   published     3.0000   OK
+  peak H2O2 (nM)   got     3.4301   published     3.4300   OK
+  cycle-6 D (AU)   got    19.1509   published    19.1500   OK
+  => reconstruction reproduces the published calibration
+
+saved figure_identifiability_profiles.png

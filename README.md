@@ -46,9 +46,17 @@ The following appeared in the June 2026 README and specification and should not 
 
 ### Calibration
 
-Early-phase goodness of fit improved from R² = −0.30 to R² = 0.94 (RMSE 14.0% → 3.0%) after calibration. `k_ros` and `k_in` are structurally non-identifiable from normalized H2O2 data. `k_chronic_gsh` is the second most influential driver of cycle-6 damage (S_T = 0.19) despite being a weakly constrained parameter.
+Fit to the Ludke 2017 Dox arm improved from R² = −0.30 to R² = 0.94 (RMSE 14.0% → 3.0%) after calibration. These are **calibration fit statistics, not validation statistics**: `k_cl` and `k_gsh` were estimated on the 1–6 h points, so the model is not independent of them. The 12 h and 24 h points were not used for fitting and are the only out-of-window comparison the dataset affords; there the model plateaus at ~126% while the data climb to ~167% (RMSE 33.8%, n = 2). R² is not reported for those two points because it is arithmetically unstable at that sample size. The late-phase gap is the known single-compartment limitation and motivates the two-compartment work below.
 
-Note on provenance: the calibrated overlay (`k_cl` = 0.0267, `k_gsh` = 3.0) lives in `ros-ode/revision-2026-07-28/parameters_calibrated.py` and corresponds to Table 1 of the manuscript. The uncertainty-propagation run (`sensitivity_uncertainty.py`, same directory) is centered on the uncalibrated BASE (`k_cl` = 0.02, `k_gsh` = 2.0), so UQ distributions sit on the wrong nominal. Re-centering is queued for the next revision.
+`k_ros` and `k_in` are structurally non-identifiable from normalized H2O2 data. `k_gsh` sits at the optimizer's upper bound (3.0) with a profile-likelihood interval of [1.333, 3.0] truncated at that bound — the data constrain it from below but not from above.
+
+**Reproducing the manuscript.** Run `python ros-ode/run_paper.py`. This applies the calibrated overlay and prints every headline number (peak H2O2 3.430 nM, cycle-6 D 19.15 AU, protection 32.48 / 55.10 / 73.33%). Do **not** import `ros_core_paper.BASE` directly — it is the uncalibrated literature starting point (`k_cl` = 0.02, `k_gsh` = 2.0) and reproduces the pre-calibration state (peak H2O2 6.868 nM, D 39.13 AU, 32.66 / 60.58 / 73.81%), not the submitted results. The calibrated overlay is `ros-ode/revision-2026-07-28/parameters_calibrated.py` and corresponds to Table 1.
+
+**Corrected in the R2 revision (2026-10):** the R1 sensitivity and uncertainty analyses sampled multiplicative ranges around the uncalibrated BASE while the deterministic points in the text were computed at the calibrated set — the two were not on the same nominal. `sensitivity_uncertainty.py` is now centered on the calibrated set by default (`ROS_UQ_CENTER=base` reproduces the R1 behavior for the response letter). Effect: dexrazoxane UQ median 62.4% → 58.6% (90% uncertainty interval [51.8, 74.2] → [49.8, 66.4]); sulforaphane and the combination arm are essentially unchanged and the ordering is preserved.
+
+**Retracted claim:** `k_chronic_gsh` is *not* the second most influential driver of cycle-6 damage. At the calibrated center it ranks third (S_T = 0.162) behind `k_ros` (0.361) and `k_in` (0.170), and ranks 2–4 are separated by far less than their own confidence widths (±0.13–0.14 at N = 128). Resolving that ordering would require N ≈ 1.6 × 10⁵ (~3 × 10⁶ model evaluations, ~52 core-hours); it is not practically resolvable and should be reported as a tier of comparably influential parameters, not a rank.
+
+**Known reproducibility gap:** the calibration/fitting script that produced `parameters_calibrated.py`, the R² values and the profile-likelihood intervals is not committed. Only its output and `calibration_report.txt` are in the tree. This must be closed before the v1.2 archive.
 
 ### Two-compartment model
 
@@ -234,6 +242,17 @@ Manuscript documents and submission materials are kept local and are not tracked
 
 ```bash
 pip install -r requirements.txt
+
+# Reproduce every manuscript headline number (calibrated / Table 1):
+python3 ros-ode/run_paper.py
+
+# Pre-calibration literature base, for comparison only:
+python3 ros-ode/run_paper.py --base
+
+# Sensitivity + uncertainty (calibrated center by default):
+cd ros-ode/revision-2026-07-28 && python3 sensitivity_uncertainty.py all
+# ROS_UQ_CENTER=base python3 sensitivity_uncertainty.py all   # R1 behavior
+
 python3 run_all.py
 ```
 

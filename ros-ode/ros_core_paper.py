@@ -11,10 +11,31 @@ model/legacy/. Intervention definitions are reproduced verbatim:
   - dexrazoxane  : k_ros scaled by 0.4 (60% reduction)
   - combination  : both
 
-NOTE ON k_syn: the headline protection numbers (32.7 / 52.6 / 71.0 %) were
-generated with k_syn = 0.02 (Keap1_ss = 20 nM). Fig 1 / Results text use
-k_syn = 0.1 (Keap1_ss = 100 nM). This module defaults to 0.02 to match the
-results under review; set BASE['k_syn'] = 0.1 to test the alternative.
+NOTE ON k_syn (resolved 2026-09-12). k_syn = 0.02 nM/min with k_deg = 0.001
+/min, giving Keap1_ss = k_syn/k_deg = 20 nM. The manuscript Table 1, the
+Methods text and the Fig 1 caption all use this value. An earlier draft
+narrative referring to k_syn = 0.1 / Keap1_ss = 100 nM is obsolete and does
+not correspond to any submitted number.
+
+NOTE ON BASE vs CALIBRATED (important). The BASE dict below is the
+UNCALIBRATED literature starting point (k_cl 0.02, k_gsh 2.0). It is retained
+so the pre-calibration state is reproducible, but it is NOT the manuscript
+parameter set. Table 1 is the calibrated set in
+revision-2026-07-28/parameters_calibrated.py (k_cl 0.0267, k_gsh 3.0), fitted
+to the Ludke 2017 1-6 h window. The two give materially different results:
+
+                         BASE      calibrated (Table 1)
+    peak H2O2 (nM)       6.868     3.430
+    cycle-6 D (AU)      39.13     19.15
+    sulforaphane %      32.66     32.48
+    dexrazoxane  %      60.58     55.10
+    combination  %      73.81     73.33
+
+Any analysis intended to reproduce or extend the manuscript must apply the
+calibrated overlay. See run_paper.py. (In the R1 submission the
+sensitivity/uncertainty analyses sampled around BASE while the deterministic
+points in the text were computed at the calibrated set; that mismatch is
+corrected in the R2 revision.)
 """
 import numpy as np
 from scipy.integrate import solve_ivp
